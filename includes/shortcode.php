@@ -65,13 +65,13 @@ function cr_post_terms( $post_id, $taxonomy, $field = 'slug' ) {
 function cr_get_directory_data( $category = '' ) {
 	$services = array();
 	foreach ( cr_get_all_terms( 'resource_service' ) as $term ) {
-		$services[ $term->slug ] = $term->name;
+		$services[ $term->slug ] = cr_plain_text( $term->name );
 	}
 
 	$cats  = array();
 	$words = array();
 	foreach ( cr_get_all_terms( 'resource_category' ) as $term ) {
-		$cats[ $term->slug ]  = $term->name;
+		$cats[ $term->slug ]  = cr_plain_text( $term->name );
 		$words[ $term->slug ] = (string) get_term_meta( $term->term_id, 'cr_keywords', true );
 	}
 
@@ -79,8 +79,8 @@ function cr_get_directory_data( $category = '' ) {
 	foreach ( cr_get_all_terms( 'resource_feature' ) as $term ) {
 		$short                     = (string) get_term_meta( $term->term_id, 'cr_short_label', true );
 		$features[ $term->slug ] = array(
-			'label' => $term->name,
-			'short' => '' !== $short ? $short : $term->name,
+			'label' => cr_plain_text( $term->name ),
+			'short' => cr_plain_text( '' !== $short ? $short : $term->name ),
 		);
 	}
 
@@ -106,8 +106,8 @@ function cr_get_directory_data( $category = '' ) {
 	foreach ( get_posts( $args ) as $post ) {
 		$id      = $post->ID;
 		$items[] = array(
-			'n'  => get_the_title( $post ),
-			'd'  => trim( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) ),
+			'n'  => cr_plain_text( $post->post_title ),
+			'd'  => cr_plain_text( trim( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) ) ),
 			'a'  => get_post_meta( $id, '_cr_address', true ),
 			'p'  => get_post_meta( $id, '_cr_phone', true ),
 			'e'  => get_post_meta( $id, '_cr_email', true ),
