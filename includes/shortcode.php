@@ -19,7 +19,8 @@ function cr_register_assets() {
 	wp_register_style( 'community-resources', CR_PLUGIN_URL . 'assets/css/community-resources.css', array(), CR_VERSION );
 	wp_register_script( 'community-resources', CR_PLUGIN_URL . 'assets/js/directory.js', array(), CR_VERSION, true );
 
-	if ( is_singular( 'community_resource' ) ) {
+	// Load the stylesheet in <head> on the resource pages (the archive template prints the directory).
+	if ( is_singular( 'community_resource' ) || is_post_type_archive( 'community_resource' ) ) {
 		wp_enqueue_style( 'community-resources' );
 	}
 }
@@ -157,11 +158,13 @@ function cr_shortcode( $atts ) {
 		array(
 			'heading'  => $settings['heading'],
 			'intro'    => $settings['intro'],
-			'category' => '',
+			'category'    => '',
+			'heading_tag' => 'h2',
 		),
 		$atts,
 		'community_resources'
 	);
+	$heading_tag = in_array( $atts['heading_tag'], array( 'h1', 'h2', 'h3' ), true ) ? $atts['heading_tag'] : 'h2';
 
 	wp_enqueue_style( 'community-resources' );
 	wp_enqueue_script( 'community-resources' );
@@ -175,7 +178,7 @@ function cr_shortcode( $atts ) {
 		<script type="application/json" class="crd-data"><?php echo wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
 		<div class="crd-hero">
 			<?php if ( $atts['heading'] ) : ?>
-				<h2 class="crd-title"><?php echo esc_html( $atts['heading'] ); ?></h2>
+				<<?php echo $heading_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- allow-listed. ?> class="crd-title"><?php echo esc_html( $atts['heading'] ); ?></<?php echo $heading_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 			<?php endif; ?>
 			<?php if ( $atts['intro'] ) : ?>
 				<p class="crd-intro"><?php echo esc_html( $atts['intro'] ); ?></p>
@@ -196,18 +199,20 @@ function cr_shortcode( $atts ) {
 			<?php endif; ?>
 			<div class="crd-modes" role="radiogroup" aria-label="<?php esc_attr_e( 'What do you want to do?', 'community-resources-plugin' ); ?>"></div>
 		</div>
-		<div class="crd-main">
-			<div class="crd-side" role="group" aria-label="<?php esc_attr_e( 'Filters', 'community-resources-plugin' ); ?>">
-				<h3><?php esc_html_e( 'Must offer', 'community-resources-plugin' ); ?></h3>
+		<div class="crd-filters" role="group" aria-label="<?php esc_attr_e( 'Filters', 'community-resources-plugin' ); ?>">
+			<div class="crd-filter-row">
+				<span class="crd-filter-label"><?php esc_html_e( 'Must offer', 'community-resources-plugin' ); ?></span>
 				<div class="crd-chips crd-flags"></div>
-				<h3><?php esc_html_e( 'Item type', 'community-resources-plugin' ); ?></h3>
+			</div>
+			<div class="crd-filter-row">
+				<span class="crd-filter-label"><?php esc_html_e( 'Item type', 'community-resources-plugin' ); ?></span>
 				<div class="crd-chips crd-cats"></div>
-				<button class="crd-clear" type="button"><?php esc_html_e( 'Clear all filters', 'community-resources-plugin' ); ?></button>
 			</div>
-			<div class="crd-results" aria-live="polite">
-				<div class="crd-bar"><h3 class="crd-heading"></h3><p class="crd-count"></p></div>
-				<div class="crd-grid"></div>
-			</div>
+			<button class="crd-clear" type="button"><?php esc_html_e( 'Clear all filters', 'community-resources-plugin' ); ?></button>
+		</div>
+		<div class="crd-results" aria-live="polite">
+			<div class="crd-bar"><h2 class="crd-heading"></h2><p class="crd-count"></p></div>
+			<div class="crd-grid"></div>
 		</div>
 		<?php if ( ( $settings['form_url'] && $settings['cta'] ) || $settings['footer_note'] ) : ?>
 			<div class="crd-foot">

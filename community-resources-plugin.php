@@ -3,7 +3,7 @@
  * Plugin Name:       Community Resources
  * Plugin URI:        https://github.com/DesignMissoula/community-resources-plugin
  * Description:       A searchable directory of community resources: thrift stores, donation centers, recycling drop-offs, repair shops and haulers.
- * Version:           0.3.1
+ * Version:           0.3.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            DesignMissoula
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CR_VERSION', '0.3.1' );
+define( 'CR_VERSION', '0.3.3' );
 define( 'CR_PLUGIN_FILE', __FILE__ );
 define( 'CR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

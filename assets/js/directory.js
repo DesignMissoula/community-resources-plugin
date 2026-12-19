@@ -77,7 +77,7 @@
 			var cats = x.c.filter(function (c) { return cfg.cats[c]; }).map(function (c) { return esc(cfg.cats[c]); });
 
 			return '<article class="crd-card">' +
-				'<div class="head"><h4><a href="' + esc(x.u) + '">' + esc(x.n) + '</a></h4>' +
+				'<div class="head"><h3><a href="' + esc(x.u) + '">' + esc(x.n) + '</a></h3>' +
 				(x.lg ? '<img class="lg" src="' + esc(x.lg) + '" alt="' + esc(fmt(t.logo, [x.n])) + '" loading="lazy">' : '') + '</div>' +
 				'<div class="svc">' + tags + '</div>' +
 				(x.d ? '<p>' + esc(x.d) + '</p>' : '') +
@@ -124,7 +124,7 @@
 			b.addEventListener('click', function () { q.value = b.dataset.q; render(); });
 		});
 		$('.crd-clear').addEventListener('click', function () {
-			Array.prototype.forEach.call(root.querySelectorAll('.crd-side input'), function (e) { e.checked = false; });
+			Array.prototype.forEach.call(root.querySelectorAll('.crd-filters input'), function (e) { e.checked = false; });
 			q.value = '';
 			root.querySelector('input[name="' + modeName + '"][value="all"]').checked = true;
 			render();
