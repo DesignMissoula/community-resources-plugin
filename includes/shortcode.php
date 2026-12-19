@@ -27,6 +27,17 @@ function cr_register_assets() {
 add_action( 'wp_enqueue_scripts', 'cr_register_assets' );
 
 /**
+ * Decode HTML entities for text handed to the directory script, which escapes on output.
+ * WordPress stores term names with "&" as "&amp;"; without this the page shows "&amp;".
+ *
+ * @param string $text Text that may contain HTML entities.
+ * @return string
+ */
+function cr_plain_text( $text ) {
+	return html_entity_decode( (string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+}
+
+/**
  * Terms of a taxonomy, ordered by creation, as WP_Term objects.
  *
  * @param string $taxonomy Taxonomy key.
@@ -108,13 +119,13 @@ function cr_get_directory_data( $category = '' ) {
 		$items[] = array(
 			'n'  => cr_plain_text( $post->post_title ),
 			'd'  => cr_plain_text( trim( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) ) ),
-			'a'  => get_post_meta( $id, '_cr_address', true ),
-			'p'  => get_post_meta( $id, '_cr_phone', true ),
+			'a'  => cr_plain_text( get_post_meta( $id, '_cr_address', true ) ),
+			'p'  => cr_plain_text( get_post_meta( $id, '_cr_phone', true ) ),
 			'e'  => get_post_meta( $id, '_cr_email', true ),
 			'w'  => get_post_meta( $id, '_cr_website', true ),
-			'h'  => get_post_meta( $id, '_cr_hours', true ),
-			'no' => get_post_meta( $id, '_cr_not_accepted', true ),
-			'x'  => get_post_meta( $id, '_cr_check_note', true ),
+			'h'  => cr_plain_text( get_post_meta( $id, '_cr_hours', true ) ),
+			'no' => cr_plain_text( get_post_meta( $id, '_cr_not_accepted', true ) ),
+			'x'  => cr_plain_text( get_post_meta( $id, '_cr_check_note', true ) ),
 			'lg' => (string) get_the_post_thumbnail_url( $id, 'medium' ),
 			'u'  => get_permalink( $id ),
 			's'  => cr_post_terms( $id, 'resource_service' ),
